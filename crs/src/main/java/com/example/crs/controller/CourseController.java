@@ -62,10 +62,10 @@ public class CourseController {
 		}
 	}
 	@PostMapping("/courses")
-	public ResponseEntity<Course> createTutorial(@RequestBody Course course) {
+	public ResponseEntity<Course> addCourse(@RequestBody Course newCourse) {
 		try {
 			Course _course = courseRepository.save(new
-					Course(course.getCode(), course.getTitle()));
+					Course(newCourse.getCode(), newCourse.getTitle()));
 			return new ResponseEntity<>(_course, HttpStatus.CREATED);//201
 		} catch (Exception e) {
 			return new ResponseEntity<>(

@@ -5,12 +5,34 @@
     <div class="edit-form">
       <h4>Login</h4>
       <form @submit.prevent="login">
+        <div style="margin: 10px 0">
+          <label style="margin-right: 15px">
+            <input
+              type="radio"
+              name="role"
+              value="STUDENT"
+              v-model="studentLoginRequest.role"
+            />
+            Student
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="role"
+              value="FACULTY"
+              v-model="studentLoginRequest.role"
+            />
+            Faculty
+          </label>
+        </div>
+
         <div>
-          <label for="studentId">Student ID</label>
+          <label for="studentId">User ID</label>
           <input
             type="text"
-            id="studentId"
-            v-model="studentLoginRequest.studentId"
+            id="userId"
+            v-model="studentLoginRequest.userId"
+            required
           />
         </div>
         <div>
@@ -25,10 +47,22 @@
         <div class="button-group">
           <button type="submit">Login</button>
           <!--Changed type to "button" to prevent form auto-submission-->
-          <button type="button" @click="openCreateModal" class="create-btn">
+          <button
+            v-if="studentLoginRequest.role === 'STUDENT'"
+            type="button"
+            @click="openCreateModal"
+            class="create-btn"
+          >
             Create
           </button>
-          <button type="button" @click="removeAccount" class="remove-btn">Remove</button>
+          <button
+            v-if="studentLoginRequest.role === 'STUDENT'"
+            type="button"
+            @click="removeAccount"
+            class="remove-btn"
+          >
+            Remove
+          </button>
         </div>
       </form>
       <p v-if="message" style="color: red">{{ message }}</p>
@@ -94,7 +128,7 @@ export default {
   name: "studentLogin",
   data() {
     return {
-      studentLoginRequest: { studentId: "", password: "" },
+      studentLoginRequest: { userId: "", password: "", role: "STUDENT" },
       message: "",
       // NEW: State for controlling the modal visibility
       showModal: false,
@@ -111,11 +145,27 @@ export default {
     login() {
       LoginService.login(this.studentLoginRequest)
         .then((response) => {
-          var student = response.data;
-          console.log(student);
-          localStorage.setItem("sid", student.id);
-          alert("success");
-          this.$router.push('/helloworld');
+          console.log("1. Raw response:", response);
+          const resData = response.data || {}; //
+          if (
+            !resData ||
+            (typeof resData === "object" && Object.keys(resData).length === 0)
+          ) {
+            this.message =
+              "Backend returned 200 OK, but response body is empty!";
+            return;
+          }
+          const currentRole = resData.role || this.studentLoginRequest.role;
+          const currentUserId =
+            resData.userId || this.studentLoginRequest.userId;
+          localStorage.setItem("userId", currentUserId);
+          localStorage.setItem("userRole", currentRole);
+          alert("Login success! Role: " + currentRole);
+          if (currentRole === "FACULTY") {
+            this.$router.push("/faculty");
+          } else {
+            this.$router.push("/HelloWorld");
+          }
         })
         .catch((e) => {
           this.studentLoginRequest.studentId = "";
@@ -207,7 +257,7 @@ export default {
   width: 100vw;
   height: 100vh;
   /*background-image: url('../assets/Koala.jpg');*/
-  background-image: url("file:///C:/Users/yangz11/Pictures/Sample Pictures/ Koala.jpg");
+  background-image: url("file://C:/Users/300307223/Pictures/Sample Pictures/ Koala.jpg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

@@ -1,6 +1,7 @@
 import { createWebHistory, createRouter } from "vue-router";
 import StudentLogin from "../components/StudentLogin.vue";
 import HelloWorld from "../components/HelloWorld.vue";
+import FacultyView from "../components/FacultyView.vue";
 
 const routes = [
   {
@@ -14,7 +15,12 @@ const routes = [
     name: "HelloWorld",
     component: HelloWorld,
   },
-  
+
+  {
+    path: "/faculty",
+    name: "Faculty",
+    component: FacultyView,
+  },
 ];
 
 const router = createRouter({
